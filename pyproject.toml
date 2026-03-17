@@ -1,0 +1,183 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matyan-client"
+version = "0.2.0"
+description = "Matyan SDK — Aim-compatible client for experiment tracking"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+keywords = [
+    "experiment-tracking",
+    "mlops",
+    "aim",
+    "sdk",
+    "metrics",
+    "machine-learning",
+]
+authors = [
+    { name = "Tigran Grigoryan", email = "grigoryan.tigran119@gmail.com" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+requires-python = ">=3.10, <4"
+dependencies = [
+    "click~=8.0",
+    "httpx~=0.28.0",
+    "loguru~=0.7.0",
+    "matyan-api-models~=0.2.0",
+    "psutil~=7.0",
+    "pydantic~=2.0",
+    "pydantic-settings~=2.0",
+    "websockets~=15.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/4gt-104/matyan-core"
+Repository = "https://github.com/4gt-104/matyan-core"
+Documentation = "https://4gt-104.github.io/matyan-core/"
+
+[project.scripts]
+matyan-client = "matyan_client.cli:main"
+
+[project.optional-dependencies]
+image = ["Pillow>=9.0", "numpy>=1.21"]
+audio = ["numpy>=1.21"]
+figure = ["plotly>=5.0"]
+matplotlib = ["matplotlib>=3.5", "plotly>=5.0"]
+numpy = ["numpy>=1.21"]
+msgpack = ["msgpack>=1.0"]
+gpu = ["nvidia-ml-py>=11.0"]
+# -- adapter framework extras --
+keras = ["keras>=2.0"]
+tensorflow = ["tensorflow>=2.0"]
+pytorch = ["torch>=1.9"]
+pytorch-lightning = [
+    "lightning>=2.0; python_version>='3.10'",
+    "torchvision>=0.15.0",
+    "omegaconf>=2.0",
+]
+pytorch-ignite = ["pytorch-ignite>=0.4", "omegaconf>=2.0"]
+hugging-face = ["transformers>=4.0"]
+distributed-hugging-face = ["transformers>=4.0", "accelerate>=0.20"]
+xgboost = ["xgboost>=1.0"]
+lightgbm = ["lightgbm>=3.0"]
+catboost = ["catboost>=1.0"]
+optuna = ["optuna>=3.0"]
+keras-tuner = ["keras-tuner>=1.0"]
+prophet = ["prophet>=1.0"]
+sb3 = ["stable-baselines3>=1.0"]
+acme = ["dm-acme>=0.4"]
+fastai = ["fastai>=2.0", "ipython"]
+# paddlepaddle has no wheel for linux aarch64; only manylinux1_x86_64, macosx_11_0_arm64, win_amd64
+paddle = ["paddlepaddle>=2.0; sys_platform != 'linux' or platform_machine != 'aarch64'"]
+mxnet = ["mxnet>=1.9"]
+adapters-all = [
+    "matyan-client[keras]",
+    "matyan-client[tensorflow]",
+    "matyan-client[pytorch]",
+    "matyan-client[pytorch-lightning]",
+    "matyan-client[pytorch-ignite]",
+    "matyan-client[hugging-face]",
+    "matyan-client[distributed-hugging-face]",
+    "matyan-client[xgboost]",
+    "matyan-client[lightgbm]",
+    "matyan-client[catboost]",
+    "matyan-client[optuna]",
+    "matyan-client[keras-tuner]",
+    "matyan-client[prophet]",
+    "matyan-client[sb3]",
+    "matyan-client[acme]",
+    "matyan-client[fastai]",
+    "matyan-client[paddle]",
+    "matyan-client[mxnet]",
+]
+convert = [
+    "tensorflow-cpu>=2.15; platform_machine != 'aarch64'",
+    "tensorflow>=2.15; platform_machine == 'aarch64'",
+    "pillow>=9.0",
+    "tbparse~=0.0.8",
+    "tqdm~=4.0",
+    "numpy>=1.21",
+    "pandas>=1.5",
+    "click~=8.0",
+]
+extended = [
+    "matyan-client[image]",
+    "matyan-client[audio]",
+    "matyan-client[figure]",
+    "matyan-client[matplotlib]",
+    "matyan-client[numpy]",
+    "matyan-client[msgpack]",
+    "matyan-client[gpu]",
+]
+
+# dm-launchpad (transitive via dm-acme) has no wheel for linux aarch64; only manylinux2010_x86_64
+[tool.uv]
+override-dependencies = [
+    "dm-launchpad>=0.5.0; sys_platform != 'linux' or platform_machine != 'aarch64'",
+]
+
+[dependency-groups]
+dev = [
+    "mypy~=1.15",
+    "pytest~=8.0",
+    "pytest-cov~=7.0",
+    "pytest-asyncio~=0.25",
+    "respx~=0.22",
+    "Pillow>=9.0",
+    "numpy>=1.21",
+    "plotly>=5.0",
+    "datasets~=4.6",
+    "pandas>=1.5",
+    "tbparse>=0.0.8",
+    "tqdm~=4.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "FBT001",
+    "FBT002",
+    "D100",
+    "D101",
+    "D102",
+    "D103",
+    "D104",
+    "D105",
+    "D106",
+    "D107",
+    "D203",
+    "D213",
+    "D417",
+    "FBT003",
+    "EXE002",
+    "S311",
+    "TD003",
+    "D205",
+    "PLR2004",
+    "PLR0913",
+    "S101",
+    "S104",
+]
