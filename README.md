@@ -41,7 +41,6 @@ Install extras with brackets, e.g. `python3 -m pip install matyan-client[image,f
 | Extra    | Adds           | Use case                                                       |
 |----------|----------------|----------------------------------------------------------------|
 | `gpu`    | nvidia-ml-py   | GPU stats in background tracker when `system_tracking_interval` is set |
-| `msgpack`| msgpack        | Optional serialization (e.g. for downstream or future use)    |
 
 #### Framework adapters
 
@@ -70,7 +69,7 @@ Install only the frameworks you use:
 
 | Extra           | Contents                                                                 |
 |-----------------|--------------------------------------------------------------------------|
-| `extended`      | `image`, `audio`, `figure`, `matplotlib`, `numpy`, `msgpack`, `gpu`      |
+| `extended`      | `image`, `audio`, `figure`, `matplotlib`, `numpy`, `gpu`                 |
 | `adapters-all`  | All adapter extras listed above                                         |
 
 #### Conversion

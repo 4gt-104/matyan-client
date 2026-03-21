@@ -62,7 +62,6 @@ audio = ["numpy>=1.21"]
 figure = ["plotly>=5.0"]
 matplotlib = ["matplotlib>=3.5", "plotly>=5.0"]
 numpy = ["numpy>=1.21"]
-msgpack = ["msgpack>=1.0"]
 gpu = ["nvidia-ml-py>=11.0"]
 # -- adapter framework extras --
 keras = ["keras>=2.0"]
@@ -124,7 +123,6 @@ extended = [
     "matyan-client[figure]",
     "matyan-client[matplotlib]",
     "matyan-client[numpy]",
-    "matyan-client[msgpack]",
     "matyan-client[gpu]",
 ]
 
