@@ -2687,14 +2687,14 @@ wheels = [
 
 [[package]]
 name = "matyan-api-models"
-version = "0.2.0"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4c/ef/e27a2882c500cd771d1de16d6c47551f004bb7ecf06fe0597efec3e03c7c/matyan_api_models-0.2.0.tar.gz", hash = "sha256:07939b93dad9fb045a51502fa6ad6ce8c2e08426e64e23191739e32e15057119", size = 12908, upload-time = "2026-03-16T15:28:06.112Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/03/88/acad7c68575673f8e9e4fad0df446e7024fd8a138a01cc6598e0998d97df/matyan_api_models-0.2.1.tar.gz", hash = "sha256:56a4f7a9b83e353658eb609ad94151873f1926d64dd665e94d301d9200ffa54e", size = 28049, upload-time = "2026-03-20T14:16:39.896Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/c9/e5cfcf3248cf6ca643a4300a02706cf6ab2eaf0c56acbe62eadbc71803cf/matyan_api_models-0.2.0-py3-none-any.whl", hash = "sha256:9c55ec7db54d19b4cd68e9c7abaf9ad8ee8b3929be4fb1461783781f51d2a81a", size = 14037, upload-time = "2026-03-16T15:28:05.069Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/85/96a8eec89d14996ef5db409b4c735fd2cc466f9499282926260f66962666/matyan_api_models-0.2.1-py3-none-any.whl", hash = "sha256:0ee288d49f056bc071d8345aa4c8d68fcdc76eb0a7cd959819821e7ef87179c5", size = 14040, upload-time = "2026-03-20T14:16:38.622Z" },
 ]
 
 [[package]]
@@ -2880,7 +2880,7 @@ requires-dist = [
     { name = "lightning", marker = "python_full_version >= '3.10' and extra == 'pytorch-lightning'", specifier = ">=2.0" },
     { name = "loguru", specifier = "~=0.7.0" },
     { name = "matplotlib", marker = "extra == 'matplotlib'", specifier = ">=3.5" },
-    { name = "matyan-api-models", specifier = "~=0.2.0" },
+    { name = "matyan-api-models", specifier = "~=0.2.1" },
     { name = "matyan-client", extras = ["acme"], marker = "extra == 'adapters-all'" },
     { name = "matyan-client", extras = ["audio"], marker = "extra == 'extended'" },
     { name = "matyan-client", extras = ["catboost"], marker = "extra == 'adapters-all'" },
