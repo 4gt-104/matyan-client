@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import zipfile
 from datetime import datetime
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
@@ -617,6 +618,54 @@ class TestArtifacts:
         run.log_artifacts(str(tmp_path), name="data")
         call_args = cast("MagicMock", run._blob_uploader).submit.call_args
         assert "data/" in call_args.args[1]
+        run.close()
+
+    def test_artifacts_property(self, make_run: Callable[..., tuple[Run, MagicMock, MagicMock]]) -> None:
+        run, _, http = make_run()
+        http.get_run_info.return_value = {
+            "artifacts": [{"name": "file.txt", "size": 1024}],
+        }
+        assert run.artifacts == [{"name": "file.txt", "size": 1024}]
+        run.close()
+
+    def test_get_artifact(self, make_run: Callable[..., tuple[Run, MagicMock, MagicMock]]) -> None:
+        run, _, http = make_run()
+        http.get_artifact.return_value = b"content"
+        assert run.get_artifact("file.txt") == b"content"
+        http.get_artifact.assert_called_with(run.hash, "file.txt")
+        run.close()
+
+    def test_download_artifact(
+        self,
+        make_run: Callable[..., tuple[Run, MagicMock, MagicMock]],
+        tmp_path: Path,
+    ) -> None:
+        run, _, http = make_run()
+        dest = tmp_path / "dest.bin"
+        run.download_artifact("file.txt", dest)
+        http.download_artifact.assert_called_with(run.hash, "file.txt", dest)
+        run.close()
+
+    def test_download_artifacts(
+        self,
+        make_run: Callable[..., tuple[Run, MagicMock, MagicMock]],
+        tmp_path: Path,
+    ) -> None:
+        run, _, http = make_run()
+        dest_dir = tmp_path / "output"
+
+        # Mock download_all_artifacts to write a real zip to the temp file
+        def fake_download_all(_hash: str, path: str | Path) -> None:
+            with zipfile.ZipFile(str(path), "w") as zf:
+                zf.writestr("a.txt", "content_a")
+                zf.writestr("sub/b.txt", "content_b")
+
+        http.download_all_artifacts.side_effect = fake_download_all
+
+        files = run.download_artifacts(dest_dir)
+        assert len(files) == 2
+        assert (dest_dir / "a.txt").read_text() == "content_a"
+        assert (dest_dir / "sub" / "b.txt").read_text() == "content_b"
         run.close()
 
 

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import struct
 from contextlib import contextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import httpx
 from loguru import logger
 
 if TYPE_CHECKING:
+    import os
     from collections.abc import Iterator
 
 
@@ -269,6 +271,44 @@ class HttpTransport:
 
     def get_project_info(self) -> dict:
         return self.get("/api/v1/rest/projects/")
+
+    # ------------------------------------------------------------------
+    # Artifact Fetching (REST)
+    # ------------------------------------------------------------------
+
+    def get_artifact(self, run_id: str, path: str) -> bytes:
+        resp = self._client.get(
+            f"/api/v1/rest/runs/{run_id}/artifacts/download/",
+            params={"path": path},
+            timeout=120,
+        )
+        resp.raise_for_status()
+        return resp.content
+
+    def download_artifact(self, run_id: str, path: str, dest: str | os.PathLike) -> None:
+        with self._client.stream(
+            "GET",
+            f"/api/v1/rest/runs/{run_id}/artifacts/download/",
+            params={"path": path},
+            timeout=120,
+        ) as resp:
+            resp.raise_for_status()
+            with Path(dest).open("wb") as f:
+                for chunk in resp.iter_bytes(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
+
+    def download_all_artifacts(self, run_id: str, dest_file: str | os.PathLike) -> None:
+        with self._client.stream(
+            "GET",
+            f"/api/v1/rest/runs/{run_id}/artifacts/download-all/",
+            timeout=120,
+        ) as resp:
+            resp.raise_for_status()
+            with Path(dest_file).open("wb") as f:
+                for chunk in resp.iter_bytes(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
 
     # ------------------------------------------------------------------
     # Presigned URLs (frontier REST)

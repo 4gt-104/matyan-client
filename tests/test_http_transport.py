@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import struct
+from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -252,6 +253,39 @@ class TestEntities:
     def test_get_project_info(self, transport: HttpTransport) -> None:
         respx.get(f"{BASE}/api/v1/rest/projects/").mock(return_value=httpx.Response(200, json={"name": "proj"}))
         assert transport.get_project_info()["name"] == "proj"
+
+
+# ------------------------------------------------------------------
+# Artifact Fetching
+# ------------------------------------------------------------------
+
+
+class TestArtifactFetching:
+    @respx.mock
+    def test_get_artifact(self, transport: HttpTransport) -> None:
+        respx.get(f"{BASE}/api/v1/rest/runs/r1/artifacts/download/").mock(
+            return_value=httpx.Response(200, content=b"artifact-content"),
+        )
+        result = transport.get_artifact("r1", "path/to/file")
+        assert result == b"artifact-content"
+
+    @respx.mock
+    def test_download_artifact(self, transport: HttpTransport, tmp_path: Path) -> None:
+        dest = tmp_path / "downloaded.bin"
+        respx.get(f"{BASE}/api/v1/rest/runs/r1/artifacts/download/").mock(
+            return_value=httpx.Response(200, content=b"chunk1-chunk2"),
+        )
+        transport.download_artifact("r1", "file.bin", dest)
+        assert dest.read_bytes() == b"chunk1-chunk2"
+
+    @respx.mock
+    def test_download_all_artifacts(self, transport: HttpTransport, tmp_path: Path) -> None:
+        dest = tmp_path / "all.zip"
+        respx.get(f"{BASE}/api/v1/rest/runs/r1/artifacts/download-all/").mock(
+            return_value=httpx.Response(200, content=b"zip-content"),
+        )
+        transport.download_all_artifacts("r1", dest)
+        assert dest.read_bytes() == b"zip-content"
 
 
 # ------------------------------------------------------------------
