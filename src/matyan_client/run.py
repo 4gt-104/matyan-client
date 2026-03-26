@@ -15,9 +15,11 @@ import base64
 import contextlib
 import inspect
 import json
+import tempfile
 import time
 import uuid
 import weakref
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -34,6 +36,7 @@ from .transport.http import HttpTransport
 from .transport.ws import WsTransport
 
 if TYPE_CHECKING:
+    import os
     from collections.abc import Iterator
 
     from ._types import AimObject, Context
@@ -241,6 +244,16 @@ class Run:
         except httpx.HTTPError:
             logger.debug("Failed to fetch props from backend", run_id=self._hash)
             return {}
+
+    @property
+    def artifacts(self) -> list[dict]:
+        """List metadata for all artifacts attached to this run (fetched from the backend)."""
+        try:
+            info = self._http.get_run_info(self._hash)
+            return info.get("artifacts", [])
+        except httpx.HTTPError:
+            logger.debug("Failed to fetch artifacts from backend", run_id=self._hash)
+            return []
 
     # ------------------------------------------------------------------
     # Dictionary interface (__setitem__ / __getitem__)
@@ -498,6 +511,31 @@ class Run:
                 rel = str(f.relative_to(base))
                 prefix = f"{name}/{rel}" if name else rel
                 self.log_artifact(str(f), name=prefix)
+
+    def get_artifact(self, name: str) -> bytes:
+        return self._http.get_artifact(self._hash, name)
+
+    def download_artifact(self, name: str, dest: str | os.PathLike) -> None:
+        """Download a single artifact to the local filesystem.
+
+        :param name: Artifact path/name in the run.
+        :param dest: Local file path where it should be saved.
+        """
+        self._http.download_artifact(self._hash, name, dest)
+
+    def download_artifacts(self, dest_dir: str | os.PathLike) -> list[Path]:
+        """Download all artifacts into a directory (unpacks the ZIP from backend)."""
+        dest = Path(dest_dir)
+        dest.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            tmp_path = tmp.name
+        self._http.download_all_artifacts(self._hash, tmp_path)
+        try:
+            with zipfile.ZipFile(tmp_path, "r") as zf:
+                zf.extractall(path=dest)
+                return [dest / name for name in zf.namelist()]
+        finally:
+            Path(tmp_path).unlink()
 
     # ------------------------------------------------------------------
     # Sequences / metrics (read)  # noqa: ERA001
