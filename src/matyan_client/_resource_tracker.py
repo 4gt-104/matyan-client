@@ -15,6 +15,7 @@ from threading import Event, Thread
 from typing import TYPE_CHECKING
 from weakref import WeakValueDictionary
 
+import psutil
 from loguru import logger
 
 if TYPE_CHECKING:
@@ -65,21 +66,21 @@ class ResourceTracker:
         cls._old_err_write = sys.stderr.write
 
         def _new_out_write(data: str) -> int:
-            result = cls._old_out_write(data)  # type: ignore[misc]
+            result = cls._old_out_write(data)  # ty:ignore[call-non-callable]
             raw = data.encode() if isinstance(data, str) else data
             for buf in cls._buffer_registry.values():
                 buf.write(raw)
             return result
 
         def _new_err_write(data: str) -> int:
-            result = cls._old_err_write(data)  # type: ignore[misc]
+            result = cls._old_err_write(data)  # ty:ignore[call-non-callable]
             raw = data.encode() if isinstance(data, str) else data
             for buf in cls._buffer_registry.values():
                 buf.write(raw)
             return result
 
-        sys.stdout.write = _new_out_write  # type: ignore[assignment]
-        sys.stderr.write = _new_err_write  # type: ignore[assignment]
+        sys.stdout.write = _new_out_write  # ty:ignore[invalid-assignment]
+        sys.stderr.write = _new_err_write  # ty:ignore[invalid-assignment]
         cls._patches_installed = True
 
     @classmethod
@@ -87,9 +88,9 @@ class ResourceTracker:
         if not cls._patches_installed:
             return
         if cls._old_out_write is not None:
-            sys.stdout.write = cls._old_out_write  # type: ignore[assignment]
+            sys.stdout.write = cls._old_out_write  # ty:ignore[invalid-assignment]
         if cls._old_err_write is not None:
-            sys.stderr.write = cls._old_err_write  # type: ignore[assignment]
+            sys.stderr.write = cls._old_err_write  # ty:ignore[invalid-assignment]
         cls._patches_installed = False
 
     # ------------------------------------------------------------------
@@ -152,7 +153,7 @@ class ResourceTracker:
     def _init_nvml(self) -> None:
         """Initialize NVML once for the tracker's lifetime."""
         try:
-            import pynvml  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
+            import pynvml  # noqa: PLC0415  # ty:ignore[unresolved-import]
 
             pynvml.nvmlInit()
             self._pynvml = pynvml
@@ -238,7 +239,6 @@ class ResourceTracker:
             logger.opt(exception=True).warning("GPU stats collection failed")
 
     def _collect_system_stats(self) -> None:
-        import psutil  # noqa: PLC0415
 
         proc = self._process
         if proc is None:

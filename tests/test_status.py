@@ -14,7 +14,7 @@ FRONTIER_URL = "http://frontier-status.test"
 
 @respx.mock
 def test_status_command_shows_ok_when_services_reachable() -> None:
-    """status command prints OK and versions when backend and frontier respond."""
+    """Status command prints OK and versions when backend and frontier respond."""
     respx.get(f"{BACKEND_URL}/api/v1/rest/version/").mock(
         return_value=httpx.Response(200, json={"version": "0.1.0", "component": "backend", "fdb_api_version": 730}),
     )
@@ -35,7 +35,7 @@ def test_status_command_shows_ok_when_services_reachable() -> None:
 
 @respx.mock
 def test_status_command_shows_unreachable_when_backend_fails() -> None:
-    """status command prints unreachable for backend when request fails."""
+    """Status command prints unreachable for backend when request fails."""
     respx.get(f"{BACKEND_URL}/api/v1/rest/version/").mock(side_effect=httpx.ConnectError("offline"))
     respx.get(f"{FRONTIER_URL}/api/v1/rest/version/").mock(
         return_value=httpx.Response(200, json={"version": "0.1.0", "component": "frontier"}),

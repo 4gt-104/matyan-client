@@ -293,7 +293,7 @@ class WsTransport:
                 )
 
         with self._not_empty:
-            self._deque.append(_SENTINEL)  # type: ignore[arg-type]
+            self._deque.append(_SENTINEL)  # ty:ignore[invalid-argument-type]
             self._not_empty.notify()
         self._closed.set()
 

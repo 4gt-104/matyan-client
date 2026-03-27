@@ -227,7 +227,7 @@ class HttpTransport:
     def search_metrics(self, query: str = "", **params: Any) -> list[dict]:  # noqa: ANN401
         return self.search_sequence("metric", query=query, **params)
 
-    def search_sequence(self, seq_type: str, query: str = "", **params: Any) -> list[dict]:  # noqa: ANN401
+    def search_sequence(self, seq_type: str, query: str = "", **params: Any) -> list[dict[str, Any]]:  # noqa: ANN401
         params["q"] = query
         try:
             resp = self._client.get(f"/api/v1/rest/runs/search/{seq_type}/", params=params, timeout=120)

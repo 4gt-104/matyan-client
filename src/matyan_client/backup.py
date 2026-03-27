@@ -184,7 +184,7 @@ def _export_metrics(
     return records
 
 
-def _export_custom_objects(
+def _export_custom_objects(  # noqa: C901, PLR0912
     http: HttpTransport,
     run_hash: str,
     traces: list[dict],
