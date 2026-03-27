@@ -147,7 +147,7 @@ def _discover_run_dirs(input_dir: Path) -> list[Path]:
 
 def _has_tensorflow() -> bool:
     try:
-        import tensorflow as tf  # noqa: F401, PLC0415
+        import tensorflow as tf  # noqa: F401, PLC0415  # ty:ignore[unresolved-import]
     except Exception:  # noqa: BLE001
         return False
     return True

@@ -30,7 +30,7 @@ _NON_METRIC_DTYPES = frozenset(
         "figures",
         "logs",
         "log_records",
-    }
+    },
 )
 _LOG_DTYPES = frozenset({"logs", "log_records"})
 _CUSTOM_OBJECT_DTYPES = frozenset({"images", "texts", "distributions", "audios", "figures"})
@@ -271,8 +271,11 @@ def _upload_blobs(
         try:
             presign = http.presign_artifact(frontier_url, run_hash, artifact_path)
             upload_url = presign["upload_url"]
+            headers = {}
+            if headers_update := presign.get("headers"):
+                headers.update(headers_update)
             data = blob_path.read_bytes()
-            httpx.put(upload_url, content=data, timeout=60)
+            httpx.put(upload_url, content=data, headers=headers, timeout=60)
             ws.send_blob_ref(s3_key=s3_key, artifact_path=artifact_path)
             count += 1
         except Exception:

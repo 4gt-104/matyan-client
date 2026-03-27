@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -29,6 +29,10 @@ class Distribution:
         run.track(Distribution.from_histogram(hist, bin_range), name="grads")
     """
 
+    _weights: list[float | int]
+    _bin_count: int
+    _range: tuple[float, float]
+
     def __init__(
         self,
         samples: Sequence[float | int] | None = None,
@@ -37,6 +41,7 @@ class Distribution:
         hist: Sequence[float | int] | None = None,
         bin_range: tuple[float, float] | None = None,
     ) -> None:
+
         if hist is not None and bin_range is not None:
             self._weights = _to_list(hist)
             self._bin_count = len(self._weights)
@@ -57,7 +62,7 @@ class Distribution:
             self._range = (float(lo), float(hi))
             self._bin_count = bin_count
             width = (hi - lo) / bin_count if hi != lo else 1.0
-            counts = [0] * bin_count
+            counts: list[float | int] = cast("list[float | int]", [0] * bin_count)
             for v in flat:
                 idx = min(int((v - lo) / width), bin_count - 1)
                 counts[idx] += 1
@@ -66,7 +71,7 @@ class Distribution:
 
         arr = np.asarray(samples).ravel()
         hist, edges = np.histogram(arr, bins=bin_count)
-        self._weights = hist.tolist()
+        self._weights = _to_list(hist)
         self._range = (float(edges[0]), float(edges[-1]))
         self._bin_count = bin_count
 
@@ -117,9 +122,9 @@ class Distribution:
         return f"Distribution(bins={self._bin_count}, range={self._range})"
 
 
-def _to_list(obj: Sequence[float | int]) -> list[float | int]:
+def _to_list(obj: Any) -> list[float | int]:  # noqa: ANN401
     """Convert a sequence (or numpy array with tolist) to a Python list."""
     to_list = getattr(obj, "tolist", None)
     if to_list is not None:
-        return to_list()
-    return list(obj)
+        return cast("list[float | int]", to_list())
+    return list(cast("list[float | int]", obj))

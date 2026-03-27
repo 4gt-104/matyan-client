@@ -62,10 +62,13 @@ class BlobUploader:
                 artifact_path,
                 content_type=content_type,
             )
+            headers = {"Content-Type": content_type}
+            if headers_update := resp.get("headers"):
+                headers.update(headers_update)
             upload_resp = httpx.put(
                 resp["upload_url"],
                 content=raw_bytes,
-                headers={"Content-Type": content_type},
+                headers=headers,
                 timeout=120,
             )
             upload_resp.raise_for_status()

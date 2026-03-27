@@ -45,7 +45,7 @@ class Figure:
         matplotlib: ModuleType | None = None
 
         try:
-            import matplotlib.figure  # noqa: F401, PLC0415  # pyright: ignore[reportMissingImports]
+            import matplotlib.figure  # noqa: F401, PLC0415  # ty:ignore[unresolved-import]
         except ImportError:
             logger.debug("matplotlib.figure unavailable; figure tracking disabled")
 
