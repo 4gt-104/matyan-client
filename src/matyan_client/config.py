@@ -8,7 +8,6 @@ class Settings(BaseSettings):
 
     frontier_url: str = "http://localhost:53801"
     backend_url: str = "http://localhost:53800"
-    s3_endpoint: str = "http://localhost:9000"
 
     ws_verbose: bool = False
     ws_queue_max_memory_mb: int = 512

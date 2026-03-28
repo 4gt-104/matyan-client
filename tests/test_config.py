@@ -16,7 +16,6 @@ class TestSettings:
         s = Settings()
         assert s.frontier_url == "http://localhost:53801"
         assert s.backend_url == "http://localhost:53800"
-        assert s.s3_endpoint == "http://localhost:9000"
         assert s.ws_queue_max_memory_mb == 512
         assert s.ws_heartbeat_interval == 10
         assert s.ws_batch_interval_ms == 50

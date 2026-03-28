@@ -1,7 +1,7 @@
 """Background blob uploader using a thread pool.
 
 The frontier presign endpoint is used only for URL generation. After a successful
-S3 PUT, notification is sent via WebSocket (blob_ref) so the backend can record
+blob PUT, notification is sent via WebSocket (blob_ref) so the backend can record
 the artifact. Presign + upload run in worker threads so ``run.track(Image(...))``
 returns immediately without blocking the training loop.
 """
@@ -22,7 +22,7 @@ _MAX_WORKERS = 4
 
 
 class BlobUploader:
-    """Manages background S3 blob uploads via presigned URLs.
+    """Manages background blob uploads via presigned URLs.
 
     Presign (HTTP) is for URL generation only; blob notification is sent via
     WebSocket (blob_ref) after each successful upload.

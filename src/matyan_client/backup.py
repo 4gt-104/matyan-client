@@ -4,7 +4,7 @@ Produces the same directory layout as ``matyan-backend backup`` so the
 archive can be consumed by either ``matyan-backend restore`` (direct) or
 ``matyan restore-reingest`` (client replay).
 
-No FoundationDB or S3 access is required — all data is read through the
+No FoundationDB or blob storage access is required — all data is read through the
 public HTTP API exposed by matyan-backend.
 """
 
@@ -423,7 +423,7 @@ def run_backup(
         (optionally filtered by *experiment* / *since*) are included.
     :param experiment: Back up only runs from this experiment name.
     :param since: Back up runs created after this ISO datetime string.
-    :param include_blobs: Download S3 blobs for custom objects (default True).
+    :param include_blobs: Download blobs for custom objects (default True).
     :param compress: Produce a ``.tar.gz`` archive instead of a directory.
     :returns: :class:`BackupResult` with statistics.
     """

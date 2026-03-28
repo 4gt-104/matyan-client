@@ -18,7 +18,9 @@ def _get_client_version() -> str:
 
 @main.command(name="status")
 @click.option("--backend-url", default=None, help="Backend URL (default from MATYAN_BACKEND_URL)")
-@click.option("--frontier-url", default=None, help="Frontier URL (default from MATYAN_FRONTIER_URL); if set, show frontier row")
+@click.option(
+    "--frontier-url", default=None, help="Frontier URL (default from MATYAN_FRONTIER_URL); if set, show frontier row"
+)
 def status_cmd(backend_url: str | None, frontier_url: str | None) -> None:
     """Show component versions (backend, optional frontier, client) in a Cilium-style table."""
     from matyan_client.config import SETTINGS  # noqa: PLC0415
@@ -61,7 +63,7 @@ def status_cmd(backend_url: str | None, frontier_url: str | None) -> None:
 @click.option("--backend-url", default=None, help="Backend URL (default from MATYAN_BACKEND_URL)")
 @click.option("--frontier-url", default=None, help="Frontier URL (default from MATYAN_FRONTIER_URL)")
 @click.option("--skip-entities", is_flag=True, default=False, help="Skip restoring experiments/tags")
-@click.option("--skip-blobs", is_flag=True, default=False, help="Skip uploading blobs to S3")
+@click.option("--skip-blobs", is_flag=True, default=False, help="Skip uploading blobs to blob storage")
 @click.option("--dry-run", is_flag=True, default=False, help="Validate backup and report; do not write")
 def restore_reingest_cmd(
     backup_path: str,

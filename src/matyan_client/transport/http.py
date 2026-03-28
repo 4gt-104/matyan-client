@@ -321,7 +321,7 @@ class HttpTransport:
         artifact_path: str,
         content_type: str = "application/octet-stream",
     ) -> dict:
-        """Request a presigned S3 upload URL from the frontier (URL generation only).
+        """Request a presigned blob upload URL from the frontier (URL generation only).
 
         The client must send blob_ref over WebSocket after a successful upload
         to notify the backend.
