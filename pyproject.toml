@@ -133,7 +133,7 @@ override-dependencies = [
 ]
 
 [tool.setuptools_scm]
-fallback_version = "0.2.0"
+fallback_version = "0.3.0"
 
 [dependency-groups]
 dev = [
