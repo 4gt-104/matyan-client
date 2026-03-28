@@ -347,7 +347,7 @@ class TestTakeBatch:
     def test_sentinel_terminates(self) -> None:
         t = _make_transport(batch_interval=0.01)
         t.send({"type": "x"})
-        t._deque.append(_SENTINEL)  # type: ignore[arg-type]
+        t._deque.append(_SENTINEL)  # ty:ignore[invalid-argument-type]
         batch = t._take_batch()
         assert batch[-1] is _SENTINEL
 
@@ -425,7 +425,7 @@ class TestAsyncDrain:
     async def test_drain_sends_and_exits_on_sentinel(self) -> None:
         t = _make_transport()
         t.send({"type": "test"})
-        t._deque.append(_SENTINEL)  # type: ignore[arg-type]
+        t._deque.append(_SENTINEL)  # ty:ignore[invalid-argument-type]
 
         mock_ws = AsyncMock()
         mock_ws.send = AsyncMock()
@@ -607,6 +607,7 @@ class TestCloseEdgeCases:
 # ------------------------------------------------------------------
 
 
+@pytest.mark.filterwarnings("ignore:coroutine.*was never awaited:RuntimeWarning")
 class TestRunLoop:
     def test_run_loop_exception_handled(self) -> None:
         t = _make_transport()
@@ -632,7 +633,7 @@ class TestRunLoop:
                 msg = "connect failed"
                 raise websockets.WebSocketException(msg)
 
-        with patch("websockets.asyncio.client.connect", return_value=FailConnect()):
+        with patch("websockets.asyncio.client.connect", new=lambda *_a, **_kw: FailConnect()):
             await t._async_loop()
         assert t._connect_error is not None
 
@@ -647,12 +648,12 @@ class TestRunLoop:
             def __aiter__(self) -> Self:
                 return self
 
-            async def __anext__(self) -> AsyncMock:
+            async def __anext__(self) -> MagicMock:
                 nonlocal call_count
                 call_count += 1
                 if call_count > 2:
                     raise StopAsyncIteration
-                return AsyncMock()
+                return MagicMock()
 
         async def _drain_effect(ws: Any) -> None:  # noqa: ANN401, ARG001
             if call_count == 1:
@@ -660,8 +661,8 @@ class TestRunLoop:
                 raise ConnectionError(msg)
 
         with (
-            patch("websockets.asyncio.client.connect", return_value=ReconnectConnect()),
-            patch.object(t, "_drain", side_effect=_drain_effect),
+            patch("websockets.asyncio.client.connect", new=lambda *_a, **_kw: ReconnectConnect()),
+            patch.object(t, "_drain", new=AsyncMock(side_effect=_drain_effect)),
         ):
             await t._async_loop()
 
@@ -673,15 +674,15 @@ class TestRunLoop:
             def __aiter__(self) -> Self:
                 return self
 
-            async def __anext__(self) -> AsyncMock:
+            async def __anext__(self) -> MagicMock:
                 if hasattr(self, "_done"):
                     raise StopAsyncIteration
                 self._done = True
-                return AsyncMock()
+                return MagicMock()
 
         with (
-            patch("websockets.asyncio.client.connect", return_value=SingleConnect()),
-            patch.object(t, "_drain", return_value=None),
+            patch("websockets.asyncio.client.connect", new=lambda *_a, **_kw: SingleConnect()),
+            patch.object(t, "_drain", new=AsyncMock(return_value=None)),
         ):
             await t._async_loop()
 

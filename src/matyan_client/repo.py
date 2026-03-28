@@ -18,7 +18,7 @@ from .run import Run
 from .transport.http import HttpTransport
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator, Iterator
 
 
 class Repo:
@@ -91,13 +91,16 @@ class Repo:
         """Return True if a run with the given hash exists in the backend."""
         return self.get_run(run_hash) is not None
 
-    def iter_runs(self) -> Iterator[dict]:
-        """Iterate over all runs as info dicts (hash, props, etc.).
+    def iter_runs(self) -> Generator[Run]:
+        """Iterate over all runs, yielding :class:`Run` instances (read-only).
 
-        :returns: Iterator of run info dicts from the backend.
+        :returns: Generator of :class:`Run` objects representing each run.
         """
-        results = self._http.search_runs(query="")
-        yield from results
+        results = self._http.search_runs()
+        for info in results:
+            run_hash = info.get("hash", info.get("run_id"))
+            if run_hash:
+                yield Run(run_hash=run_hash, repo=self._url, read_only=True)
 
     def list_all_runs(self) -> list[str]:
         """Return run hashes for all runs in the repository.
@@ -241,10 +244,8 @@ class Repo:
         :returns: Dict mapping run hash to dict of sequence type to list of trace info.
         """
         result: dict[str, dict[str, list]] = {}
-        for run_data in self.iter_runs():
-            rh = run_data.get("hash", run_data.get("run_id", ""))
-            if not rh:
-                continue
+        for run in self.iter_runs():
+            rh = run.hash
             try:
                 info = self._http.get_run_info(rh)
                 traces = info.get("traces", {})
@@ -264,8 +265,8 @@ class Repo:
         :returns: Dict mapping run hash to params dict (nested key-value structure).
         """
         params: dict = {}
-        for run_data in self.iter_runs():
-            rh = run_data.get("hash", run_data.get("run_id", ""))
+        for run in self.iter_runs():
+            rh = run.hash
             if not rh:
                 continue
             try:

@@ -15,7 +15,6 @@ from threading import Event, Thread
 from typing import TYPE_CHECKING
 from weakref import WeakValueDictionary
 
-import psutil
 from loguru import logger
 
 if TYPE_CHECKING:
@@ -244,6 +243,8 @@ class ResourceTracker:
         if proc is None:
             return
 
+        import psutil  # noqa: PLC0415
+
         metrics = {
             "cpu": round(proc.cpu_percent(0.0), 5),
             "p_memory_percent": round(proc.memory_percent(), 5),
@@ -254,10 +255,17 @@ class ResourceTracker:
             self._track_fn(value, f"{METRIC_PREFIX}{name}", None)
 
     def _collect_gpu_stats(self) -> None:
-        if not self._nvml_available or self._pynvml is None:
+        try:
+            import pynvml  # noqa: PLC0415  # ty:ignore[unresolved-import]
+        except ImportError:
             return
 
-        pynvml = self._pynvml
+        try:
+            pynvml.nvmlInit()
+        except pynvml.NVMLError:
+            logger.opt(exception=True).warning("NVML initialization failed; GPU stats disabled")
+            return
+
         try:
             count = pynvml.nvmlDeviceGetCount()
         except pynvml.NVMLError:

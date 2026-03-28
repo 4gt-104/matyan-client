@@ -20,7 +20,7 @@ python3 -m pip install matyan-client
 uv add matyan-client
 ```
 
-Core features work out of the box: `Run`, `Repo`, scalar metrics via `track()`, hyperparameters, tags, structured log methods, artifact uploads (presigned S3), and the backup/restore/convert CLI.
+Core features work out of the box: `Run`, `Repo`, scalar metrics via `track()`, hyperparameters, tags, structured log methods, artifact uploads (presigned blob urls), and the backup/restore/convert CLI.
 
 ### Optional dependencies
 
@@ -110,7 +110,6 @@ Settings use **environment variables** with the `MATYAN_` prefix (see `matyan_cl
 |------------------------------|-----------------------------|--------------------------------|
 | `MATYAN_FRONTIER_URL`        | `http://localhost:53801`    | Frontier WebSocket (ingestion) |
 | `MATYAN_BACKEND_URL`         | `http://localhost:53800`   | Backend REST API               |
-| `MATYAN_S3_ENDPOINT`         | `http://localhost:9000`     | S3/MinIO for artifact uploads  |
 | `MATYAN_WS_VERBOSE`          | `false`                     | Verbose WebSocket logging      |
 | `MATYAN_WS_QUEUE_MAX_MEMORY_MB` | `512`                    | Max in-memory queue size (MB)  |
 | `MATYAN_WS_HEARTBEAT_INTERVAL`  | `10`                    | Heartbeat interval (seconds)   |
@@ -154,7 +153,7 @@ With env set (e.g. `MATYAN_BACKEND_URL`, `MATYAN_FRONTIER_URL`), the run is crea
 **Tracking:**
 
 - `run.track(value, name="loss", step=0, context={"subset": "train"}, epoch=0)` — log a scalar or a custom object (Image, Audio, etc.). If `step` is omitted, an auto-incrementing step per `(name, context)` is used.
-- Custom objects (Image, Audio, Figure, Text, Distribution) are serialized and large blobs (image/audio) are uploaded to S3 via presigned URLs.
+- Custom objects (Image, Audio, Figure, Text, Distribution) are serialized and large blobs (image/audio) are uploaded to S3/GCS/Azure via presigned URLs.
 
 **Logging:**
 

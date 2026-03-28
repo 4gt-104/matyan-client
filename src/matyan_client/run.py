@@ -129,7 +129,7 @@ class Run:
             )
             self._resource_tracker.start()
 
-        weakref.finalize(self, self._weak_cleanup, self._hash)
+        self._finalizer = weakref.finalize(self, self._weak_cleanup, self._hash)
         self._instances.append(self)
 
     # ------------------------------------------------------------------
@@ -279,9 +279,8 @@ class Run:
         :returns: The value for that key.
         :raises KeyError: If the key is not found in cache or backend.
         """
-        cached = _global_cache.get(self._hash, key)
-        if cached is not None:
-            return cached
+        if _global_cache.has(self._hash, key):
+            return _global_cache.get(self._hash, key)
 
         try:
             info = self._http.get_run_info(self._hash)
@@ -323,7 +322,7 @@ class Run:
 
         Scalars are sent as metrics; objects with a ``json()`` method (e.g.
         :class:`~matyan_client.objects.Image`, :class:`~matyan_client.objects.Audio`)
-        are serialized and uploaded (blobs go to S3 via presigned URL). If step
+        are serialized and uploaded (blobs go to blob storage via presigned URL). If step
         is omitted, an auto-incrementing step per (name, context) is used.
 
         :param value: Metric value (float) or a custom object (Image, Text, etc.).
@@ -337,6 +336,12 @@ class Run:
         if self._read_only:
             msg = "Cannot track on a read-only run"
             raise RuntimeError(msg)
+
+        if isinstance(value, dict) and name is None:
+            for k, v in value.items():
+                self.track(v, name=k, step=step, epoch=epoch, context=context)
+            return
+
         if name is None:
             msg = "metric `name` is required"
             raise ValueError(msg)
@@ -374,7 +379,7 @@ class Run:
             )
 
     def _upload_blob_if_needed(self, serialized: dict, name: str, step: int) -> dict:
-        """Submit Image/Audio blobs to S3 and return metadata (s3_key) for the payload.
+        """Submit Image/Audio blobs to blob storage and return metadata (s3_key) for the payload.
 
         :param serialized: JSON-serialized custom object (may contain base64 ``data``).
         :param name: Sequence name for the artifact path.
@@ -478,7 +483,7 @@ class Run:
     # ------------------------------------------------------------------
 
     def log_artifact(self, path: str, name: str | None = None) -> None:
-        """Upload a single artifact file via presigned S3 URL (non-blocking).
+        """Upload a single artifact file via presigned blob upload URL (non-blocking).
 
         Requires an active WebSocket connection to the frontier; blob notification
         is sent via WebSocket after upload. Open this run with read_only=False
@@ -637,6 +642,7 @@ class Run:
             self._ws = None
 
         self._http.close()
+        self._finalizer.detach()  # prevent double-clear if GC fires after close()
         _global_cache.clear(self._hash)
 
         with contextlib.suppress(ValueError):
