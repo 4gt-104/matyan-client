@@ -85,7 +85,9 @@ sb3 = ["stable-baselines3>=1.0"]
 acme = ["dm-acme>=0.4"]
 fastai = ["fastai>=2.0", "ipython"]
 # paddlepaddle has no wheel for linux aarch64; only manylinux1_x86_64, macosx_11_0_arm64, win_amd64
-paddle = ["paddlepaddle>=2.0; sys_platform != 'linux' or platform_machine != 'aarch64'"]
+paddle = [
+    "paddlepaddle>=2.0; sys_platform != 'linux' or platform_machine != 'aarch64'",
+]
 mxnet = ["mxnet>=1.9"]
 adapters-all = [
     "matyan-client[keras]",
@@ -182,3 +184,29 @@ ignore = [
     "S101",
     "S104",
 ]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = [
+    "linux-64",
+    "linux-aarch64",
+    "linux-ppc64le",
+    "osx-64",
+    "osx-arm64",
+    "win-64",
+]
+
+[tool.pixi.pypi-dependencies]
+matyan-client = { path = ".", editable = true }
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+
+[tool.pixi.feature.dev]
+pypi-dependencies = { matyan-api-models = { path = "../matyan-api-models", editable = true } }
+
+[tool.pixi.tasks]
+
+[tool.pixi.dependencies]
+python = "~=3.12.0"
